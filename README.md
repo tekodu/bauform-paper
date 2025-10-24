@@ -1,6 +1,11 @@
 # Bauform: Production-Grade Code Generation with Cryptographic Verification
 
 **Gavin Edwards**  
+Bauform Software  
+gavinedwards@bauformsoftware.com  
+https://bauformsoftware.com  
+https://x.com/edwgavin
+
 **October 24, 2025**  
 **Artifact schema:** `bauform-evals/v1`
 
