@@ -115,7 +115,7 @@ We route generation requests between foundation models based on task characteris
 
 ### 2.3 Security Requirements
 
-Security requirements are validated by automated gates rather than embedded during generation. This ensures all generated tools meet minimum security standards regardless of generation approach.
+Security requirements are enforced by automated validation gates applied to every generated tool. The generator may vary; the gates are invariant and define the publish/no-publish boundary.
 
 **Core security requirements (validated by security gates):**
 
@@ -194,7 +194,7 @@ Tests are executed automatically against deployed tools using standard HTTP requ
 
 ### 3.3 Cryptographic Signing
 
-Every test result is signed using Ed25519 with canonical JSON formatting to enable independent verification. All bundles use SHA-256 for content hashes.
+Every test result is signed using Ed25519 with canonical JSON formatting to enable independent verification. Verification uses canonical compact JSON with sorted keys; all bundles use SHA-256 for content hashes. See artifact repo for `verify_bundle.py`.
 
 **Canonical bundle format:**
 
@@ -257,11 +257,11 @@ All five tools successfully passed production-ready validation:
 
 | Tool | Functional | Security | Performance | Stability | Verdict |
 |------|------------|----------|-------------|-----------|---------|
-| CSV Email Validator | ✅ PASS | ✅ PASS | ✅ PASS | ✅ PASS | **PRODUCTION-READY** |
-| CSV Column Analyzer | ✅ PASS | ✅ PASS | ✅ PASS | ✅ PASS | **PRODUCTION-READY** |
-| JSON Validator | ✅ PASS | ✅ PASS | ✅ PASS | ✅ PASS | **PRODUCTION-READY** |
-| Text Word Counter | ✅ PASS | ✅ PASS | ✅ PASS | ✅ PASS | **PRODUCTION-READY** |
-| Date Parser | ✅ PASS | ✅ PASS | ✅ PASS | ✅ PASS | **PRODUCTION-READY** |
+| CSV Email Validator | PASS | PASS | PASS | PASS | **PRODUCTION-READY** |
+| CSV Column Analyzer | PASS | PASS | PASS | PASS | **PRODUCTION-READY** |
+| JSON Validator | PASS | PASS | PASS | PASS | **PRODUCTION-READY** |
+| Text Word Counter | PASS | PASS | PASS | PASS | **PRODUCTION-READY** |
+| Date Parser | PASS | PASS | PASS | PASS | **PRODUCTION-READY** |
 
 **Success Rate:** 5/5 (100%)
 
@@ -280,6 +280,8 @@ All five tools successfully passed production-ready validation:
 **Average latency:** 547ms  
 **Best latency:** 131ms (JSON Validator)  
 **Worst latency:** 2000ms (CSV Email Validator with backend processing)
+
+Latencies are single-sample point measurements per tool; percentile distributions are deferred to artifact schema v1.1 and are not reported in this paper.
 
 **End-to-End Generation Time:**
 - Average: 8-12 minutes from specification to deployed, tested tool
@@ -416,25 +418,25 @@ All signed results, verification scripts, and live tool URLs are available at th
 ### 8.1 What Is Public
 
 **Available for Independent Verification:**
-- ✅ All signed test results (JSON bundles with canonical format)
-- ✅ Ed25519 public key for signature verification
-- ✅ Verification scripts (Python, MIT License)
-- ✅ Live tool URLs for functional testing
-- ✅ Complete specifications for all test tools
-- ✅ Gate definitions and pass criteria
-- ✅ Per-tool limits and constraints (`limits.json`)
-- ✅ Request/response checksums (`links.json`)
+- **Included:** Signed result bundles (canonical JSON with sorted keys)
+- **Included:** Ed25519 public key for signature verification
+- **Included:** Verification scripts (Python, MIT License)
+- **Included:** Live tool URLs for functional testing
+- **Included:** Complete specifications for all test tools
+- **Included:** Gate definitions and pass criteria
+- **Included:** Per-tool limits and constraints (`limits.json`)
+- **Included:** Request/response checksums (`links.json`)
 
 **Artifact Repository:** https://github.com/tekodu/bauform-evals
 
 ### 8.2 What Is Proprietary
 
 **Not Disclosed (Competitive IP):**
-- ❌ Generation engine source code
-- ❌ Multi-model orchestration logic
-- ❌ Pattern detection and routing mechanisms
-- ❌ Deployment pipeline automation
-- ❌ Internal evaluation criteria
+- **Not disclosed:** Generation engine source code
+- **Not disclosed:** Multi-model orchestration logic and routing patterns
+- **Not disclosed:** Pattern detection mechanisms
+- **Not disclosed:** Deployment automation internals
+- **Not disclosed:** Internal evaluation prompts/policies
 
 ### 8.3 Verification Steps
 
@@ -456,34 +458,37 @@ cd bauform-evals
 
 ## 9 Beta API Access
 
-A **limited beta API** is available for research validation and experimentation.
+A **public beta API** is available for research validation and experimentation.
 
-**Beta Engine API (public):** `https://bauform-beta.fly.dev`
+**Beta Engine API:** `https://bauform-beta.fly.dev`
 
-### Access Tiers
+### Current Capabilities
 
-- **Anonymous:** 3 requests/minute per IP and 60/day, 10 MB payload limit, 30 s timeout.
-- **API key:** 30 requests/minute and 500/day, HMAC-signed requests required.
+- **Anonymous access:** Public endpoint for research validation
+- **Hard caps:** 10 MB request body, 30 s timeout
+- **Egress protection:** RFC1918/link-local/loopback/ULA blocked
+- **No internal exposure:** Prompts and logs not exposed via API
 
-### Security and Safety
+### Coming Soon
 
-- Strict input caps (body ≤10 MB), 30 s per-request timeout, connection limits at the edge.
-- Egress to RFC1918/link-local/loopback/ULA is blocked.
-- No prompts or internal logs are exposed via API responses.
-- Metrics are not publicly accessible.
+- Authentication & API keys
+- Usage tiers and quotas
+- Per-user rate limiting
+
+Contact for early access.
 
 ### Stability Notice
 
-This is a monitored, revocable beta with no SLA. Endpoint and quotas may change without notice.
+This is a monitored, revocable beta with no SLA. Endpoint and quotas may change without notice. **PII uploads prohibited.**
 
 ### Quick Start
 
-**Check Service Status:**
+**Check Service Health:**
 ```bash
-curl https://bauform-beta.fly.dev/status
+curl https://bauform-beta.fly.dev/v1/healthz
 ```
 
-**Queue a Generation Job:**
+**Generate a Tool:**
 ```bash
 curl -X POST https://bauform-beta.fly.dev/v1/engine/generate \
   -H "Content-Type: application/json" \
@@ -493,17 +498,12 @@ curl -X POST https://bauform-beta.fly.dev/v1/engine/generate \
     "generate_ui": true,
     "auto_deploy": false
   }'
-# Returns: {"job_id": "...", "status": "pending"}
+# Returns: {"job_id":"<uuid>"}
 ```
 
-**Poll for Results:**
+**Check Job Status:**
 ```bash
 curl https://bauform-beta.fly.dev/v1/engine/status/{job_id}
-```
-
-**View Terms:**
-```bash
-curl https://bauform-beta.fly.dev/terms
 ```
 
 ---
@@ -537,9 +537,8 @@ This work was developed independently. We thank Anthropic and OpenAI for foundat
 **Specification:** Build a CSV email validator. Upload a CSV file with an 'email' column to validate email addresses. Show validation status, statistics, and provide downloadable results.
 
 **Limits:**
-- Max file size: Not explicitly specified in original spec
-- Max rows: Not explicitly specified in original spec
-- Note: Tool implements 100MB/1M row limits internally
+- Max file size: 10MB
+- Max rows: 100,000
 
 **Tool ID:** `94b9e5950cb6`  
 **URL:** https://bauform-showcase.fly.dev/tool/94b9e5950cb6
@@ -605,17 +604,17 @@ public_key = "9c6ac19b20b1015a23f52344971d570a2a3d904fef51056f91a4c4d2191a05b1"
 verify_key = VerifyKey(public_key, encoder=HexEncoder)
 
 # Load signed bundle
-with open('result.json', 'r') as f:
+with open('result.json.signed', 'r') as f:
     bundle = json.load(f)
 
 # Extract signature
-sig_with_prefix = bundle['sig']  # Format: "ed25519:<hex>"
-sig_hex = sig_with_prefix.split(":")[-1]
+sig_with_prefix = bundle['sig']  # "ed25519:<hex>"
+sig_hex = sig_with_prefix.split(":", 1)[-1]
 
 # Verify
 payload_bytes = canonical(bundle['payload'])
 verify_key.verify(payload_bytes, bytes.fromhex(sig_hex))
-print("✅ Signature valid!")
+print("Signature valid!")
 ```
 
 ### Step 3: Test Live Tools
@@ -625,7 +624,7 @@ import requests
 # Test CSV Email Validator
 response = requests.get('https://bauform-showcase.fly.dev/tool/94b9e5950cb6')
 assert response.status_code == 200
-print("✅ Tool accessible!")
+print("Tool accessible!")
 ```
 
 ---
