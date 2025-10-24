@@ -220,7 +220,7 @@ verify_key.verify(
 
 **Public Key:** `9c6ac19b20b1015a23f52344971d570a2a3d904fef51056f91a4c4d2191a05b1`
 
-All signatures and verification scripts are available at: https://github.com/gavinedwards/bauform-evals
+All signatures and verification scripts are available at: https://github.com/tekodu/bauform-evals
 
 ---
 
@@ -321,7 +321,7 @@ All results are independently verifiable:
 3. **Verify Signatures:** Use provided verification scripts with public key
 4. **Reproduce Tests:** Run provided test scripts against live tools
 
-**Artifact Repository:** https://github.com/gavinedwards/bauform-evals
+**Artifact Repository:** https://github.com/tekodu/bauform-evals
 
 If a tool is offline, verification uses the signed bundles in the repository.
 
@@ -420,7 +420,7 @@ All signed results, verification scripts, and live tool URLs are available at th
 - ✅ Per-tool limits and constraints (`limits.json`)
 - ✅ Request/response checksums (`links.json`)
 
-**Artifact Repository:** https://github.com/gavinedwards/bauform-evals
+**Artifact Repository:** https://github.com/tekodu/bauform-evals
 
 ### 8.2 What Is Proprietary
 
@@ -442,7 +442,7 @@ Anyone can verify our claims:
 
 **One-command verification:**
 ```bash
-git clone https://github.com/gavinedwards/bauform-evals
+git clone https://github.com/tekodu/bauform-evals
 cd bauform-evals
 ./verify_all.sh
 ```
@@ -630,7 +630,7 @@ print("✅ Tool accessible!")
 9c6ac19b20b1015a23f52344971d570a2a3d904fef51056f91a4c4d2191a05b1
 ```
 
-**Artifact Repository:** https://github.com/gavinedwards/bauform-evals
+**Artifact Repository:** https://github.com/tekodu/bauform-evals
 
 **Live Demo:** https://bauform-showcase.fly.dev
 
