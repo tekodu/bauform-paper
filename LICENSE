@@ -1,0 +1,13 @@
+Copyright (c) 2025 Gavin Edwards
+
+## Paper License
+Text of paper: CC BY-NC-ND 4.0  
+Figures and tables: same as above
+
+## Verification Scripts
+Verification scripts referenced are in bauform-evals (MIT License)
+
+## Attribution
+If you use or reference this work, please cite:
+Edwards, G. (2025). Bauform: Multi-Model Orchestration for Production-Ready Code Generation. https://github.com/gavinedwards/bauform-paper
+
